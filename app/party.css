@@ -21,3 +21,20 @@
 @media print{.party-overlay{display:none!important}}
 .party-controls-heading h2{font-size:18px}.party-controls-heading p,.party-tracks legend,.party-track-option small,.party-audio-note,.party-volume,.party-credit-announcement{font-size:14px}.party-controls-heading p{line-height:1.65;margin-top:3px}.party-track-option b{font-size:16px}.party-switches{flex-wrap:wrap}.party-switches .button{font-size:14px;min-height:46px}.party-volume-group{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:12px 24px}.party-volume{margin:0;min-width:0}.party-volume input{flex:1;min-width:70px}.party-volume span{width:40px}.party-audio-note{margin:0}.party-credit-announcement{width:100%;line-height:1.7;color:var(--muted);margin:0}.music-credits{width:100%;font-size:14px;line-height:1.7;text-align:left}.music-credits summary{min-height:44px;cursor:pointer;padding:10px 0;font-weight:600}.music-credits>div{padding:10px 16px;border:1px solid #b9c9b0;border-radius:10px;background:#ffffff80}.music-credits p{margin:0 0 6px}.music-credits ul{padding-left:22px;margin:4px 0 10px}.music-credits a{color:inherit;text-decoration:underline;text-underline-offset:3px}.music-credits.compact{max-width:650px;margin:0 auto}.party-kicker,.party-banner small{font-size:14px}.party-banner p{font-size:16px}.card-feedback{font-size:14px;height:30px}
 @media(max-width:600px){.party-track-options{flex-direction:column}.party-track-option{padding:12px 14px}.party-track-option b{font-size:16px}.party-track-option small{font-size:14px}.party-volume-group{grid-template-columns:1fr}.party-audio-note{font-size:14px}.party-banner p{font-size:15px}.party-switches .button{flex:1 1 44%}}
+/* 1.7.16 hand-open card: players tap drawn numbers themselves. No hint is shown before the tap. */
+.bingo-board.hand-open button.cell{padding:0;width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;appearance:none}
+.cell.hand-pop{animation:card-punch .75s cubic-bezier(.2,.8,.3,1);box-shadow:0 0 0 2px #f6d682,0 0 18px 4px rgba(246,214,130,.8);z-index:1}
+.cell .hand-flash{position:absolute;inset:-14px;border-radius:50%;background:radial-gradient(circle,rgba(255,250,225,.95) 0,rgba(246,214,130,.75) 32%,rgba(234,193,109,0) 70%);pointer-events:none;z-index:2;animation:hand-flash .7s ease-out forwards}
+.cell .hand-spark{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#ffe9a8;box-shadow:0 0 6px 2px rgba(255,214,120,.9);pointer-events:none;z-index:3;animation:hand-spark .65s ease-out forwards}
+.cell.tap-miss{animation:hand-miss .35s}
+@keyframes hand-flash{0%{transform:scale(.3);opacity:1}60%{opacity:.9}100%{transform:scale(1.25);opacity:0}}
+@keyframes hand-spark{0%{transform:rotate(var(--a)) translateY(0) scale(1);opacity:1}100%{transform:rotate(var(--a)) translateY(-34px) scale(.3);opacity:0}}
+@keyframes hand-miss{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.card-foot{gap:8px;flex-wrap:wrap}
+.open-mode-switch{display:flex;background:#eef2ea;border-radius:999px;padding:3px;gap:2px}
+.open-mode-switch button{border:0;background:transparent;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;color:var(--muted);min-height:36px}
+.open-mode-switch button[aria-pressed=true]{background:var(--green);color:#fff}
+.card-open-setting{padding:0 0 22px;margin-bottom:22px;border-bottom:1px solid var(--line)}
+.card-open-setting h2{font-size:18px;margin-bottom:14px}
+.card-open-setting .fine{margin-top:10px}
+@media(prefers-reduced-motion:reduce){.cell.hand-pop,.cell.tap-miss{animation:none}.cell .hand-flash,.cell .hand-spark{display:none}}

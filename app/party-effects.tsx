@@ -6,7 +6,8 @@ import { partyEvent, type PartyEvent } from "../lib/party-events";
 import { PartyAudio } from "../lib/party-audio";
 import { DEFAULT_MUSIC_TRACK, MUSIC_TRACKS, MUSIC_AUTHOR, MUSIC_LICENSE, isMusicTrack, type MusicTrack } from "../lib/party-music";
 
-export function usePartyExperience(game: GameView | null, online: boolean) {
+/** handOpen: this participant opens numbers by tapping, so draw hits, reach and personal bingo must not be revealed by the draw itself. */
+export function usePartyExperience(game: GameView | null, online: boolean, handOpen = false) {
   const previous = useRef<GameView | null>(null);
   const audio = useRef<PartyAudio | null>(null);
   const musicOn = useRef(false), effectsOn = useRef(false), generation = useRef(0);
@@ -59,6 +60,7 @@ export function usePartyExperience(game: GameView | null, online: boolean) {
       clearTimeout(pulseTimer.current); clearTimeout(partyTimer.current);
     }
     if (!event || !online || document.visibilityState !== "visible") return;
+    if (handOpen && !event.host && event.kind === "draw") return;
     clearTimeout(pulseTimer.current);
     setOpeningNumber(event.hit && event.number !== null ? event.number : undefined);
     setFeedback(event.winners.length ? "" : event.reach ? "リーチ！ あとひとつです。" : event.hit ? event.number + " が開きました！" : "");
@@ -68,7 +70,7 @@ export function usePartyExperience(game: GameView | null, online: boolean) {
       partyTimer.current = setTimeout(() => setCelebration(null), 4800);
     }
     if (allowed && effectsOn.current) audio.current?.cue(event.winners.length || event.kind !== "draw" ? "bingo" : "draw");
-  }, [game, online, allowed]);
+  }, [game, online, allowed, handOpen]);
 
   useEffect(() => {
     if (allowed && effects && game?.spin) audio.current?.startRoll();
