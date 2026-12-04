@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from "re
 import { Music2, Volume2, VolumeX, Trophy, X, Play, Square } from "lucide-react";
 import type { GameView } from "../lib/bingo-engine";
 import { partyEvent, type PartyEvent } from "../lib/party-events";
-import { PartyAudio } from "../lib/party-audio";
+import { DEFAULT_EFFECTS_LEVEL, PartyAudio } from "../lib/party-audio";
 import { DEFAULT_MUSIC_TRACK, MUSIC_TRACKS, MUSIC_AUTHOR, MUSIC_LICENSE, isMusicTrack, type MusicTrack } from "../lib/party-music";
 
 export function usePartyExperience(game: GameView | null, online: boolean) {
@@ -11,7 +11,7 @@ export function usePartyExperience(game: GameView | null, online: boolean) {
   const audio = useRef<PartyAudio | null>(null);
   const musicOn = useRef(false), effectsOn = useRef(false), generation = useRef(0);
   const [music, setMusic] = useState(false), [effects, setEffects] = useState(false);
-  const [volume, setVolume] = useState(20), [effectsVolume, setEffectsVolume] = useState(35);
+  const [volume, setVolume] = useState(20), [effectsVolume, setEffectsVolume] = useState(Math.round(DEFAULT_EFFECTS_LEVEL * 100));
   const [loading, setLoading] = useState(false), [audioMessage, setAudioMessage] = useState("");
   const [track, setTrack] = useState<MusicTrack>(DEFAULT_MUSIC_TRACK);
   const [celebration, setCelebration] = useState<PartyEvent | null>(null);

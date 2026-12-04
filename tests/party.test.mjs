@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { initialGame, applyCommand, viewGame } from '../lib/bingo-engine.ts';
 import { partyEvent } from '../lib/party-events.ts';
 import { MUSIC_TRACKS, isMusicTrack } from '../lib/party-music.ts';
-import { PartyAudio } from '../lib/party-audio.ts';
+import { DEFAULT_EFFECTS_LEVEL, PartyAudio } from '../lib/party-audio.ts';
 const owner='host',actor='player';
 function snapshot(g,actor){return structuredClone(viewGame(g,actor));}
 function fixture(){
@@ -127,5 +127,20 @@ test('a stale music selection cannot replace or stop the newer recording',async(
    pending.get('lobby')();assert.equal(await old,false);
    assert.equal(env.active.size,1);assert.equal([...env.active][0],env.elements.get('carefree'));
    audio.dispose();assert.equal(env.active.size,0);
+ }finally{if(prior===undefined)delete globalThis.window;else globalThis.window=prior;}
+});
+test('effects start at 70% and pass through a limiter when the browser provides one',()=>{
+ const prior=globalThis.window,env=fakeAudioEnvironment(),connections=[];
+ class Context extends env.Context{
+   createDynamicsCompressor(){const param=()=>({value:0});const node={threshold:param(),knee:param(),ratio:param(),attack:param(),release:param(),connect(target){connections.push(['limiter',target]);}};return node;}
+ }
+ globalThis.window={AudioContext:Context};
+ try{
+   const audio=new PartyAudio(env.prepare);
+   assert.equal(DEFAULT_EFFECTS_LEVEL,.7);assert.equal(env.gains[2].value,.7);
+   assert.equal(connections.length,1,'the limiter feeds the master output');
+   audio.dispose();
+   const plainEnv=fakeAudioEnvironment();globalThis.window={AudioContext:plainEnv.Context};
+   const plain=new PartyAudio(plainEnv.prepare);assert.equal(plainEnv.gains[2].value,.7,'browsers without a limiter still play effects');plain.dispose();
  }finally{if(prior===undefined)delete globalThis.window;else globalThis.window=prior;}
 });

@@ -3,6 +3,9 @@ import { prepareMusic, type PrepareMusic } from "./music-preparation.ts";
 
 type Recording = { element: HTMLAudioElement; node: MediaElementAudioSourceNode };
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
+/** 1.7.17: effects default 35% -> 70% and cue tones about twice as loud (about +12dB in total). */
+export const DEFAULT_EFFECTS_LEVEL = .7;
+const CUE_LEVEL = .45, ROLL_LEVEL = .33;
 
 export class PartyAudio {
   readonly context: AudioContext;
@@ -25,7 +28,14 @@ export class PartyAudio {
     this.context = new Ctx();
     this.master = this.context.createGain(); this.master.gain.value = 1; this.master.connect(this.context.destination);
     this.music = this.context.createGain(); this.music.gain.value = this.musicLevel; this.music.connect(this.master);
-    this.effects = this.context.createGain(); this.effects.gain.value = .35; this.effects.connect(this.master);
+    this.effects = this.context.createGain(); this.effects.gain.value = DEFAULT_EFFECTS_LEVEL;
+    // Effects are loud enough for a venue speaker; a limiter keeps overlapping cues from clipping.
+    const limiter = this.context.createDynamicsCompressor?.();
+    if (limiter) {
+      limiter.threshold.value = -6; limiter.knee.value = 0; limiter.ratio.value = 20;
+      limiter.attack.value = .002; limiter.release.value = .1;
+      this.effects.connect(limiter); limiter.connect(this.master);
+    } else this.effects.connect(this.master);
   }
 
   async resume() {
@@ -92,13 +102,13 @@ export class PartyAudio {
       this.music.gain.setTargetAtTime(this.musicLevel * .2, now, .04);
       this.music.gain.setTargetAtTime(this.musicLevel, now + 1.6, .2);
     }
-    notes.forEach((m, i) => this.tone(440 * 2 ** ((m - 69) / 12), now + i * (kind === "bingo" ? .15 : .12), .22, .45));
+    notes.forEach((m, i) => this.tone(440 * 2 ** ((m - 69) / 12), now + i * (kind === "bingo" ? .15 : .12), CUE_LEVEL, .45));
   }
 
   startRoll() {
     if (this.rollTimer || this.context.state !== "running" || this.disposed) return;
     const beat = () => {
-      if (this.context.state === "running") this.tone(105, this.context.currentTime, .16, .035);
+      if (this.context.state === "running") this.tone(105, this.context.currentTime, ROLL_LEVEL, .035);
     };
     beat(); this.rollTimer = setInterval(beat, 85);
   }
