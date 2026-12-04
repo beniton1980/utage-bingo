@@ -3,7 +3,7 @@ import { prepareMusic, type PrepareMusic } from "./music-preparation.ts";
 
 type Recording = { element: HTMLAudioElement; node: MediaElementAudioSourceNode };
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
-/** 1.7.16: effects default 35% -> 70% and cue tones about twice as loud (about +12dB in total). */
+/** 1.7.17: effects default 35% -> 70% and cue tones about twice as loud (about +12dB in total). */
 export const DEFAULT_EFFECTS_LEVEL = .7;
 const CUE_LEVEL = .45, ROLL_LEVEL = .33;
 
