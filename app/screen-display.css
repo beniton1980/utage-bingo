@@ -1,0 +1,33 @@
+/* The OS status area uses the same dark background as the draw screen.
+   Reserve safe insets for controls; painting underneath does not hide OS UI. */
+@media screen {
+  :root {
+    --screen-safe-top: env(safe-area-inset-top, 0px);
+    --screen-safe-right: env(safe-area-inset-right, 0px);
+    --screen-safe-bottom: env(safe-area-inset-bottom, 0px);
+    --screen-safe-left: env(safe-area-inset-left, 0px);
+  }
+  html { background: #153e33; }
+  body { min-height: 100dvh; padding: var(--screen-safe-top) var(--screen-safe-right) var(--screen-safe-bottom) var(--screen-safe-left); }
+  body::before { content: ""; position: fixed; inset: 0 0 auto; height: var(--screen-safe-top); background: #153e33; pointer-events: none; z-index: 300; }
+  body:has(.tablet-host-shell.is-draw-view), body:has(>.venue-screen) { background: #153e33; }
+  .tablet-host-shell, .venue-screen:not(.venue-embedded) { min-height: calc(100dvh - var(--screen-safe-top) - var(--screen-safe-bottom)); }
+  .tablet-host-shell { padding-bottom: calc(120px + var(--screen-safe-bottom)); }
+  .host-control-dock { padding-left: max(16px, var(--screen-safe-left)); padding-right: max(16px, var(--screen-safe-right)); }
+  .toast { top: calc(18px + var(--screen-safe-top)); }
+  .host-operation-notice, .tablet-host-shell .error-banner { top: calc(80px + var(--screen-safe-top)); }
+  .device-invite-backdrop { padding: max(20px, var(--screen-safe-top)) max(20px, var(--screen-safe-right)) max(20px, var(--screen-safe-bottom)) max(20px, var(--screen-safe-left)); }
+}
+@media screen and (max-width:800px) { .tablet-host-shell { padding-bottom: calc(140px + var(--screen-safe-bottom)); } }
+@media screen and (max-width:600px) {
+  .tablet-host-shell { padding-bottom: calc(164px + var(--screen-safe-bottom)); }
+  .host-operation-notice, .tablet-host-shell .error-banner { top: calc(76px + var(--screen-safe-top)); }
+}
+
+.screen-control { position: relative; flex-shrink: 0; }
+.screen-control-help { position: absolute; right: 0; z-index: 75; display: grid; grid-template-columns: minmax(0,1fr) 44px; gap: 8px; width: min(360px, calc(100vw - 64px - var(--screen-safe-left, 0px) - var(--screen-safe-right, 0px))); padding: 12px 8px 12px 16px; border: 1px solid #a7bdad; border-radius: 12px; background: #fffaf0; color: #183f35; box-shadow: 0 8px 24px #0003; text-align: left; }
+.screen-control-header .screen-control-help { top: calc(100% + 8px); }
+.screen-control-footer .screen-control-help { bottom: calc(100% + 8px); }
+.screen-control-help p { font-size: 14px; line-height: 1.8; }
+.screen-control-help button { display: grid; place-items: center; width: 44px; height: 44px; min-height: 44px; padding: 0; align-self: start; border-radius: 8px; }
+.screen-control-help button:hover { background: #e8f0e6; }

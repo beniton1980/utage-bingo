@@ -1,0 +1,108 @@
+/* Draft tablet layout: preserve the original venue display and share one control dock. */
+[hidden]{display:none!important}
+.tablet-host-shell{max-width:none;padding:0 32px 120px;min-height:100dvh}
+.tablet-host-shell>.site-header{height:80px;max-width:1400px;margin:auto}
+.tablet-host-shell .host-main{max-width:1400px;margin:auto}
+.host-view-tabs{--host-tab-width:92px;display:grid;grid-template-columns:repeat(3,var(--host-tab-width));flex-shrink:0;gap:4px;padding:5px;border-radius:16px;background:#e6ecdf}
+.host-view-tabs>a,.host-view-tabs>button{display:flex;align-items:center;justify-content:center;width:100%;min-width:0;height:48px;min-height:48px;margin:0;border:0;border-radius:12px;padding:0 8px;font-size:16px;font-weight:700;line-height:24px;text-align:center;color:var(--ink);white-space:nowrap;text-decoration:none}
+.host-view-tabs button[aria-pressed=true]{background:var(--green);color:#fff8e7}
+.host-console{max-width:1040px;margin:auto}.host-console .game-title h1{font-size:26px}
+.host-console .winner-panel{min-height:0;padding:24px;border-radius:20px}.host-console .winner-empty{padding:22px 0}.host-console .winner-list{max-height:none}
+.console-current{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:16px 24px;background:var(--mint);border-radius:16px;margin-bottom:20px}.console-current b{font:700 38px Arial;margin-left:12px}.console-current strong{margin-left:auto;color:#83551f}
+.auto-stop-setting{display:flex;align-items:center;justify-content:space-between;gap:20px;max-width:600px}.auto-stop-setting input{width:24px;min-height:24px;height:24px;accent-color:var(--green)}
+.display-share-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}.display-share-actions>*{flex:1;min-width:220px}
+.host-console .utility-details .game-tools{margin:0;padding:0;gap:20px}.host-console .utility-details .text-button{min-height:48px}
+.host-control-dock{position:fixed;bottom:0;left:0;right:0;z-index:40;background:#faf8f1f7;color:var(--ink);border-top:1px solid var(--line);box-shadow:0 -8px 28px #142d2110;padding:16px 32px max(16px,env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;gap:28px}
+.host-control-status{min-width:220px}.host-control-status>b,.host-control-status>small{display:block}.host-control-status>b{font-size:16px}.host-control-status>small{font-size:14px;color:#53685b;margin-top:2px}
+.host-control-actions{display:flex;gap:12px;align-items:center}.host-control-actions .button{margin:0;white-space:nowrap;border-radius:14px;min-height:64px}.host-control-actions .dock-primary{min-width:280px;font-size:20px}.host-control-actions .dock-secondary{min-width:160px;font-size:16px}
+.tablet-host-shell.is-draw-view{background:#153e33;color:#fff8e7}.is-draw-view>.site-header{border-color:#ffffff25}.is-draw-view .brand small,.is-draw-view .connection{color:#d6e2cb}.is-draw-view>.site-footer,.is-draw-view>.music-credits{display:none}
+.venue-header-actions{display:flex;align-items:center;gap:14px}.venue-fullscreen{width:48px;height:48px;border:1px solid #ffffff60;border-radius:12px;display:grid;place-items:center}.venue-embedded{min-height:0;padding:14px 0 0}.venue-embedded .venue-header{padding-bottom:12px}.venue-embedded .venue-header h1{font-size:26px;margin:0}.venue-embedded .venue-round{font-size:16px;padding:8px 18px}
+.venue-embedded .venue-main{margin-top:16px;gap:14px 24px}.venue-embedded .venue-number{width:clamp(220px,28vw,310px);height:clamp(220px,28vw,310px);min-width:0;min-height:0;margin:12px 0}.venue-embedded .venue-number>strong{font-size:clamp(155px,19vw,220px)}
+.venue-embedded .venue-caption{font-size:16px;min-height:26px}.venue-embedded .venue-eyebrow{font-size:18px}.venue-embedded .venue-counters{gap:24px;margin-top:10px}.venue-embedded .venue-counters b{font-size:32px}.venue-embedded .venue-count-note{font-size:12px;margin-top:6px}.venue-embedded .venue-winners{padding:16px 20px}.venue-embedded .venue-winners h2{font-size:20px}.venue-embedded .venue-winner-wait{padding:14px 0}.venue-embedded .venue-winners p{font-size:14px}.venue-embedded .venue-recent b{font-size:30px}.venue-embedded .venue-recent span{padding:6px}.venue-embedded .venue-side{gap:12px}.venue-embedded .venue-history{gap:4px}.venue-embedded .venue-history>span{height:26px;font-size:17px}
+.tablet-host-shell .error-banner{position:sticky;top:8px;z-index:45}
+@media(max-width:800px){.tablet-host-shell{padding:0 20px 140px}.tablet-host-shell>.site-header{height:76px}.tablet-host-shell .header-meta{gap:10px}.tablet-host-shell .header-meta>.connection{display:none}.host-view-tabs{--host-tab-width:72px}.venue-embedded .venue-main{grid-template-columns:1.1fr 1fr;gap:14px}.venue-embedded .venue-history{grid-template-columns:repeat(15,1fr)}.venue-embedded .venue-header h1{font-size:22px}.venue-embedded .venue-round{font-size:14px}.host-control-dock{gap:18px;padding:14px 20px max(14px,env(safe-area-inset-bottom))}.host-control-status{min-width:180px}.host-control-actions .dock-primary{min-width:220px}.host-control-actions .dock-secondary{min-width:145px}}
+@media(max-width:600px){.tablet-host-shell{padding:0 16px 164px}.tablet-host-shell .brand{font-size:17px}.tablet-host-shell .brand small{font-size:9px}.host-view-tabs{--host-tab-width:64px}.host-control-dock{display:grid;grid-template-columns:1fr;gap:10px;padding:12px 16px max(12px,env(safe-area-inset-bottom))}.host-control-status{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}.host-control-status>b{font-size:15px}.host-control-status>small{font-size:12px;margin:0}.host-control-actions{width:100%}.host-control-actions .dock-primary{flex:1;min-width:0;font-size:18px}.host-control-actions .dock-secondary{min-width:0;padding:12px;font-size:14px}.venue-embedded .venue-main{grid-template-columns:1fr}.venue-embedded .venue-header{gap:12px}.venue-embedded .venue-header h1{font-size:19px}.venue-embedded .venue-header-actions{gap:8px}.venue-embedded .venue-round{font-size:12px;padding:8px}.venue-embedded .venue-number{width:250px;height:250px}.venue-embedded .venue-number>strong{font-size:175px}.venue-embedded .venue-side{display:grid;grid-template-columns:1fr}.venue-embedded .venue-history{grid-template-columns:repeat(10,1fr)}.host-console .game-title h1{font-size:22px}.console-current{padding:12px 16px;gap:12px}.host-console .winner-panel{padding:18px}.host-console .host-details{padding:16px}.host-console .host-details>summary{font-size:17px}.host-console .game-tools{flex-direction:column;align-items:flex-start}.host-console .game-tools .expiry{margin-left:0}}
+@media print{.host-control-dock{display:none!important}}
+
+/* Keep attention on the drawn number: reserve every control slot in all states. */
+.host-control-dock{display:grid;grid-template-columns:220px minmax(0,452px);gap:28px;background:#153e33;color:#fff8e7;border-top:1px solid #ffffff28;box-shadow:none}
+.host-control-status{display:grid;grid-template-rows:26px 22px;min-width:0;text-align:left;align-content:center;height:48px}
+.host-control-status>b,.host-control-status>small{margin:0;line-height:24px;white-space:nowrap}
+.host-control-status>small{color:#d6e2cb;line-height:22px}
+.host-control-actions{display:grid;grid-template-columns:minmax(0,280px) 160px;gap:12px;width:100%;min-width:0}
+.host-control-actions .button{min-width:0;width:100%;height:64px;min-height:64px;max-height:64px;box-sizing:border-box;transition:background-color .15s,border-color .15s,color .15s;transform:none;animation:none;line-height:24px;white-space:nowrap}
+.host-control-actions .button:hover:not(:disabled),.host-control-actions .button:active{transform:none}
+.host-control-actions .dock-primary{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;align-items:center;justify-content:initial;padding:0 24px;text-align:left}
+.dock-icon{width:24px;height:24px;display:grid;place-items:center}.dock-label{display:block;text-align:left;line-height:24px}
+.host-control-actions .dock-secondary{display:flex;justify-content:center;padding:0 14px;background:transparent;border:1px solid #8ca89a;color:#fff8e7;font-size:16px}
+.host-control-actions .dock-secondary:disabled{opacity:1;border-color:#527466;color:#94ac9f;background:transparent}
+.host-console .confirm-button{flex:0 0 112px;width:112px;min-width:112px;height:48px;justify-content:flex-start;padding:0 12px;transition:color .15s,background-color .15s;transform:none}
+.host-console .button:hover:not(:disabled){transform:none}
+@media(max-width:800px){.host-control-dock{grid-template-columns:180px minmax(0,1fr);gap:18px}.host-control-status>b{font-size:15px}.host-control-status>small{font-size:12px}.host-control-actions{grid-template-columns:minmax(0,1fr) 145px}.host-control-actions .dock-primary{min-width:0;font-size:18px;padding:0 18px;gap:10px}.host-control-actions .dock-secondary{min-width:0;font-size:14px}}
+@media(max-width:600px){.host-control-dock{grid-template-columns:minmax(0,1fr);gap:10px}.host-control-status{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:24px 20px;height:44px;gap:0}.host-control-status>b{font-size:15px;line-height:24px}.host-control-status>small{font-size:12px;line-height:20px}.host-control-actions{grid-template-columns:minmax(0,1fr) 128px;gap:10px}.host-control-actions .dock-primary{font-size:16px;grid-template-columns:22px minmax(0,1fr);gap:8px;padding:0 14px}.host-control-actions .dock-secondary{font-size:14px;padding:0 10px}}
+
+/* Equal, compact action buttons; all draw-state labels have four characters. */
+.host-control-dock{grid-template-columns:220px minmax(0,372px)}
+.host-control-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.host-control-actions .dock-primary,.host-control-actions .dock-secondary{display:grid;grid-template-columns:minmax(0,1fr);gap:0;align-items:center;justify-content:initial;padding:0 18px;font-size:18px;height:56px;min-height:56px;max-height:56px;border:1px solid transparent}
+.host-control-actions .dock-secondary{border-color:#8ca89a}
+.host-control-actions .dock-label{text-align:center;width:100%;line-height:24px}
+@media(max-width:800px){.host-control-dock{grid-template-columns:180px minmax(0,372px)}.host-control-actions .dock-primary,.host-control-actions .dock-secondary{font-size:18px;padding:0 14px}}
+@media(max-width:600px){.host-control-dock{grid-template-columns:minmax(0,1fr)}.host-control-actions .dock-primary,.host-control-actions .dock-secondary{font-size:16px;padding:0 12px}}
+
+/* Reviewed rich preview: leave room for all 75 numbers above the fixed dock. */
+html{scrollbar-gutter:stable}
+/* Reserve identical slots for the question mark, one-digit and two-digit numbers. */
+.host-console .console-current{display:grid;grid-template-columns:7em 72px minmax(0,1fr);grid-template-rows:56px 22px;gap:0 16px;align-items:center;padding:12px 24px}
+.console-current .console-number-label,.console-current .console-draw-count{line-height:22px;min-width:0;font-size:16px}
+.console-current b.console-number{display:flex;align-items:center;justify-content:center;width:72px;height:56px;margin:0;font:700 38px/56px Arial,sans-serif;font-variant-numeric:tabular-nums}
+.console-current strong.console-pause{grid-column:1/-1;grid-row:2;display:block;height:22px;line-height:22px;margin:0;font-size:14px}
+.host-control-detail{font-size:14px;line-height:22px;color:#d6e2cb;white-space:nowrap;min-width:0}
+.draw-interval{position:relative;height:22px;width:100%}
+.interval-trigger{display:flex;align-items:center;justify-content:space-between;gap:4px;width:100%;height:22px;padding:0;border:0;border-radius:3px;background:transparent;color:#e2ecd9;font:inherit;text-align:left;white-space:nowrap}
+.interval-trigger svg{flex:none}.interval-trigger:hover:not(:disabled){color:#fff8e7}.interval-trigger:focus-visible{outline:2px solid #f2dca3;outline-offset:3px}
+.interval-popover{position:absolute;bottom:calc(100% + 12px);left:0;width:264px;max-width:calc(100vw - 32px);padding:14px;border:1px solid #bfceb9;border-radius:14px;background:#fffdf7;color:#153e33;box-shadow:0 8px 24px #0003;text-align:left;white-space:normal;z-index:55}
+.interval-popover p{margin:0 0 8px;font-size:14px;font-weight:700;line-height:22px}
+.interval-popover [role=option]{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:48px;margin:4px 0;padding:10px 14px;border:1px solid #d9dfd1;border-radius:9px;background:#f5f7ef;color:#153e33;font-size:16px;line-height:24px;text-align:left}
+.interval-popover [role=option][aria-selected=true]{background:#153e33;color:#fff8e7}
+.interval-popover [role=option]:focus-visible{outline:2px solid #b27b3a;outline-offset:2px}
+.interval-popover small{display:block;font-size:13px;line-height:20px;margin-top:10px;color:#526555}
+@media(max-width:800px){.host-control-detail{font-size:12px}.interval-trigger{gap:2px}.interval-trigger svg{width:12px}}
+@media(max-width:600px){.host-console .console-current{grid-template-columns:6.5em 60px minmax(0,1fr);gap:0 10px;padding:12px 16px}.console-current b.console-number{width:60px}.console-current .console-number-label,.console-current .console-draw-count{font-size:14px}.draw-interval{max-width:220px;height:20px}.interval-trigger{height:20px}.host-control-detail{line-height:20px}}
+.tablet-host-shell>.site-header{height:68px}
+.tablet-host-shell .venue-embedded{padding-top:10px}
+.tablet-host-shell .venue-header{padding-bottom:8px}
+.tablet-host-shell .venue-header h1{font-size:24px}
+.tablet-host-shell .venue-caption,.tablet-host-shell .venue-count-note{display:none}
+.tablet-host-shell .venue-main{margin-top:10px;gap:12px 24px}
+.tablet-host-shell .venue-number{margin:10px 0}
+.tablet-host-shell .venue-counters{margin-top:6px}
+.tablet-host-shell .venue-counters span{font-size:14px}
+.tablet-host-shell .venue-winner-names{margin:8px 0}
+.tablet-host-shell .venue-history{gap:3px}
+.tablet-host-shell .venue-history>span{height:23px}
+@media(min-width:801px){.tablet-host-shell .venue-number{width:240px;height:240px}.tablet-host-shell .venue-number>strong{font-size:180px}.tablet-host-shell .venue-counters b{font-size:28px}.tablet-host-shell .venue-winners{padding:12px 18px}.tablet-host-shell .venue-winners h2{font-size:18px}.tablet-host-shell .venue-winner-names>span{padding:4px 8px}.tablet-host-shell .venue-recent span{padding:4px}.tablet-host-shell .venue-recent b{font-size:28px}}
+@media(max-width:600px){.tablet-host-shell .venue-header h1{font-size:19px}}
+
+/* Operator notices never resize the rich draw screen or its control dock. */
+.host-operation-notice{position:fixed;top:80px;right:24px;z-index:65;display:grid;grid-template-columns:20px minmax(0,1fr) 36px;gap:10px;width:min(440px,calc(100vw - 32px));padding:14px 10px 14px 16px;border:1px solid #d7bc87;border-radius:12px;background:#fff9ea;color:#674b29;box-shadow:0 5px 20px #0002;animation:none;transform:none}
+.host-operation-notice>svg{margin-top:3px}
+.host-operation-notice[hidden]{display:none}
+.host-operation-notice strong{display:block;font-size:14px;line-height:23px}
+.host-operation-notice p{font-size:13px;line-height:22px;margin:2px 0 0}
+.host-operation-notice .icon-button{width:36px;min-width:36px;height:44px;min-height:44px;padding:0;align-self:start}
+.host-operation-notice .text-button{min-height:44px;font-size:13px;margin:0;padding:0}
+.tablet-host-shell .error-banner{position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:70;width:min(520px,calc(100vw - 32px));margin:0}
+@media(max-width:600px){.host-operation-notice{top:76px;right:16px}.tablet-host-shell .error-banner{top:76px}}
+
+/* Keep the brand and all three navigation labels readable on narrow phones. */
+@media(max-width:480px){.tablet-host-shell>.site-header{height:112px;flex-wrap:wrap;align-content:center;gap:6px}.tablet-host-shell .brand{white-space:nowrap}.tablet-host-shell .header-meta{margin-left:auto}}
+/* 1.7.11 Full screen: viewport-fit=cover is set only while in full screen, so the screen reaches the edges.
+   Keep contents clear of the clock row and the Home indicator. env() is 0 everywhere else. */
+:root:fullscreen .tablet-host-shell{padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
+:root:fullscreen .venue-screen:not(.venue-embedded){padding-top:calc(24px + env(safe-area-inset-top,0px));padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+:root:fullscreen .toast{top:calc(18px + env(safe-area-inset-top,0px))}
+:root:fullscreen .host-operation-notice{top:calc(80px + env(safe-area-inset-top,0px))}
+:root:fullscreen .tablet-host-shell .error-banner{top:calc(8px + env(safe-area-inset-top,0px))}
+@media(max-width:800px){:root:fullscreen .tablet-host-shell{padding-bottom:calc(140px + env(safe-area-inset-bottom,0px))}}
+@media(max-width:600px){:root:fullscreen .tablet-host-shell{padding-bottom:calc(164px + env(safe-area-inset-bottom,0px))}}

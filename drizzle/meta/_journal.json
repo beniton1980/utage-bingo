@@ -1,0 +1,41 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1795722601644,
+      "tag": "0000_initialize_bingo_postgres",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795745098192,
+      "tag": "0001_round_captain_cross",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795777433758,
+      "tag": "0002_registered_staff_devices",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795780378608,
+      "tag": "0003_administrator_password",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795831598372,
+      "tag": "0004_controller_heartbeat",
+      "breakpoints": true
+    }
+  ]
+}

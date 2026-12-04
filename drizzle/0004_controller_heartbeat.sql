@@ -1,0 +1,1 @@
+ALTER TABLE "bingo_games" ADD COLUMN "controller_heartbeat_at" bigint;

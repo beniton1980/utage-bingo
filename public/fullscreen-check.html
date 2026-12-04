@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>全画面の確認 | 宴のビンゴ</title>
+  <!-- Deliberately no app manifest, Apple Web App metadata, React, or game scripts. -->
+  <script>
+    const earlyFullscreen = {
+      earlyStandard: typeof document.documentElement.requestFullscreen === 'function',
+      earlyWebkit: typeof document.documentElement.webkitRequestFullscreen === 'function',
+      earlyLegacy: typeof document.documentElement.webkitRequestFullScreen === 'function'
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: #f8f7f2; color: #173e34; font: 18px/1.65 system-ui, sans-serif; }
+    main { max-width: 760px; margin: auto; padding: 36px 24px; }
+    h1 { font-size: 28px; line-height: 1.4; margin: 12px 0 20px; }
+    .version { font-size: 14px; }
+    button, a { font: inherit; touch-action: manipulation; }
+    button { min-height: 52px; padding: 12px 22px; border: 1px solid #174c3f; border-radius: 12px; background: #174c3f; color: white; cursor: pointer; }
+    button:disabled { opacity: .55; cursor: wait; }
+    button:focus-visible, a:focus-visible { outline: 3px solid #da7a24; outline-offset: 4px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0; }
+    #exit { background: transparent; color: #173e34; }
+    [hidden] { display: none !important; }
+    .result { border: 1px solid #c9d3c9; border-radius: 12px; padding: 16px 20px; margin: 16px 0 28px; background: white; }
+    #result, #delivery { margin: 4px 0; }
+    #delivery { font-size: 15px; }
+    a { color: #174c3f; text-underline-offset: 4px; }
+    details { margin-top: 32px; font-size: 14px; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+<main>
+  <div class="version">宴のビンゴ · 表示確認 1.7.8</div>
+  <h1>全画面の確認</h1>
+  <p>この画面で、時刻や電池の表示まで消せるかを確認します。ゲームの抽選は行いません。</p>
+  <p>下のボタンを一度押し、画面上端の表示を確認してください。</p>
+  <div class="actions">
+    <button id="try" type="button">全画面を試す</button>
+    <button id="exit" type="button" hidden>全画面を終了</button>
+  </div>
+  <div class="result" aria-live="polite">
+    <p id="result">まだ確認していません。</p>
+    <p id="delivery">ボタンを押すと、表示機能と画面サイズの診断結果を送信します。</p>
+  </div>
+  <a href="/operate">ゲーム操作へ戻る</a>
+  <details><summary>診断の詳細</summary><pre id="details">操作後に表示します。</pre></details>
+</main>
+<script>
+(() => {
+  'use strict';
+  const button = document.getElementById('try');
+  const exitButton = document.getElementById('exit');
+  const result = document.getElementById('result');
+  const delivery = document.getElementById('delivery');
+  const details = document.getElementById('details');
+  const names = ['requestFullscreen', 'webkitRequestFullscreen', 'webkitRequestFullScreen'];
+  let lastAttempt = -Infinity;
+  let cooldownTimer;
+  const numeric = value => typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 32768 ? Math.round(value * 100) / 100 : null;
+  const bool = value => typeof value === 'boolean' ? value : null;
+  const active = () => !!(document.fullscreenElement || document.webkitFullscreenElement || document.webkitCurrentFullScreenElement || document.webkitIsFullScreen);
+  const syncExit = () => { exitButton.hidden = !active(); };
+  document.addEventListener('fullscreenchange', syncExit);
+  document.addEventListener('webkitfullscreenchange', syncExit);
+  exitButton.addEventListener('click', async () => {
+    const exit = document.exitFullscreen || document.webkitExitFullscreen || document.webkitCancelFullScreen;
+    try { if (typeof exit === 'function') await exit.call(document); }
+    catch { result.textContent = '全画面を終了できませんでした。ブラウザの終了操作を使ってください。'; }
+    syncExit();
+  });
+  button.addEventListener('click', async () => {
+    if (performance.now() - lastAttempt < 60000) return;
+    lastAttempt = performance.now();
+    button.disabled = true;
+    clearTimeout(cooldownTimer);
+    cooldownTimer = setTimeout(() => { button.disabled = false; }, 60000);
+    const root = document.documentElement;
+    const ua = navigator.userAgent;
+    const browser = /Edg(?:iOS|e)?\//.test(ua) ? 'edge' : /CriOS\/|Chrome\//.test(ua) ? 'chrome' : /FxiOS\/|Firefox\//.test(ua) ? 'firefox' : /Version\/.*Safari\//.test(ua) ? 'safari' : 'other';
+    const major = ua.match(/(?:Version|CriOS|FxiOS|EdgiOS|Chrome|Firefox|Edg)\/(\d+)/);
+    const report = {
+      version: '1.7.8-probe', outcome: 'unsupported', method: 'none', target: 'none', error: 'none',
+      mode: ['fullscreen', 'standalone', 'minimal-ui'].find(value => matchMedia('(display-mode: ' + value + ')').matches) || 'browser',
+      browser, uaFamily: /iPad/.test(ua) ? 'ipad' : /iPhone|iPod/.test(ua) ? 'iphone' : /Macintosh/.test(ua) ? 'mac' : 'other',
+      ...earlyFullscreen,
+      standalone: navigator.standalone === true, topLevel: window === window.top, secureContext: isSecureContext,
+      standardEnabled: bool(document.fullscreenEnabled), webkitEnabled: bool(document.webkitFullscreenEnabled),
+      userActivation: bool(navigator.userActivation && navigator.userActivation.isActive),
+      browserMajor: major ? numeric(Number(major[1])) : null, touchPoints: numeric(navigator.maxTouchPoints),
+      screenWidth: numeric(screen.width), screenHeight: numeric(screen.height),
+      beforeWidth: numeric(innerWidth), beforeHeight: numeric(innerHeight),
+      changeEvent: false, errorEvent: false
+    };
+    for (const [prefix, element] of [['root', root], ['body', document.body], ['prototype', Element.prototype], ['fresh', document.createElement('div')]]) {
+      names.forEach((name, index) => { report[prefix + ['Standard', 'Webkit', 'Legacy'][index]] = typeof element[name] === 'function'; });
+    }
+    let target = null;
+    let methodIndex = -1;
+    for (const [targetName, element] of [['root', root], ['body', document.body]]) {
+      const index = names.findIndex(name => typeof element[name] === 'function');
+      if (index >= 0) { target = element; methodIndex = index; report.target = targetName; break; }
+    }
+    const changed = () => { report.changeEvent = true; };
+    const failed = () => { report.errorEvent = true; };
+    document.addEventListener('fullscreenchange', changed);
+    document.addEventListener('webkitfullscreenchange', changed);
+    document.addEventListener('fullscreenerror', failed);
+    document.addEventListener('webkitfullscreenerror', failed);
+    try {
+      if (target) {
+        report.method = ['standard', 'webkit', 'legacy'][methodIndex];
+        // The native method is called synchronously inside the user's click.
+        // No fetch or await may precede it.
+        const pending = methodIndex === 0 ? target[names[methodIndex]]({ navigationUI: 'hide' }) : target[names[methodIndex]]();
+        report.outcome = 'no-change';
+        let waitTimer;
+        try { await Promise.race([Promise.resolve(pending), new Promise(resolve => { waitTimer = setTimeout(resolve, 2000); })]); }
+        finally { clearTimeout(waitTimer); }
+        await new Promise(resolve => setTimeout(resolve, 750));
+      }
+    } catch (error) {
+      report.outcome = 'rejected';
+      report.error = ['NotAllowedError', 'SecurityError', 'TypeError', 'AbortError'].includes(error && error.name) ? error.name : 'other';
+    } finally {
+      document.removeEventListener('fullscreenchange', changed);
+      document.removeEventListener('webkitfullscreenchange', changed);
+      document.removeEventListener('fullscreenerror', failed);
+      document.removeEventListener('webkitfullscreenerror', failed);
+    }
+    Object.assign(report, {
+      standardActive: !!document.fullscreenElement, webkitActive: !!document.webkitFullscreenElement,
+      legacyActive: !!(document.webkitCurrentFullScreenElement || document.webkitIsFullScreen),
+      afterWidth: numeric(innerWidth), afterHeight: numeric(innerHeight),
+      visualWidth: numeric(window.visualViewport && visualViewport.width), visualHeight: numeric(window.visualViewport && visualViewport.height),
+      visualOffsetTop: numeric(window.visualViewport && visualViewport.offsetTop), visualScale: numeric(window.visualViewport && visualViewport.scale), pixelRatio: numeric(devicePixelRatio)
+    });
+    if (active()) report.outcome = 'entered';
+    else if (report.errorEvent) report.outcome = 'rejected';
+    syncExit();
+    result.textContent = report.outcome === 'entered' ? 'ブラウザの全画面状態になりました。時刻や電池も消えたか、画面上端を確認してください。'
+      : report.outcome === 'unsupported' ? 'この確認画面でも、全画面を呼び出す機能が見つかりませんでした。'
+      : report.outcome === 'rejected' ? 'ブラウザが全画面への切り替えを受け付けませんでした。'
+      : '全画面を要求しましたが、全画面状態への切り替えは確認できませんでした。';
+    details.textContent = JSON.stringify(report, null, 2);
+    delivery.textContent = '診断結果を送信しています…';
+    try {
+      const response = await fetch('/api/screen-check', {
+        method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(report), signal: AbortSignal.timeout(5000)
+      });
+      delivery.textContent = response.ok ? '診断結果を送信しました。再確認は1分後にできます。'
+        : response.status === 401 ? '診断結果を送信できませんでした。登録済みのSafariから開いているか確認してください。'
+        : '診断結果を送信できませんでした。表示された結果をお知らせください。';
+    } catch { delivery.textContent = '診断結果を送信できませんでした。表示された結果をお知らせください。'; }
+  });
+})();
+</script>
+</body>
+</html>

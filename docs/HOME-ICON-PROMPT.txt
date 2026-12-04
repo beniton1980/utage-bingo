@@ -1,0 +1,11 @@
+Home screen icon for utage-bingo 1.7.0
+Date: 2026-11-28 JST
+Tool: built-in image_gen (no API/CLI fallback)
+Generated original: outputs/utage-bingo-home-icon-master.png in the working chat directory.
+Production exports: public/icons/utage-bingo-*-v2.png
+Derived sizes: 152, 167, 180, 192, 512, maskable 512. Opaque PNG, 256-color palette. Content unchanged; resized and compressed for installation.
+
+Final generation prompt:
+Create one finished square app icon for a Japanese internal event bingo app named 宴のビンゴ. Output a single 1024x1024 full-bleed square image, no device mockup, no surrounding margin, no rounded outer corners (iPad applies its own mask). Established brand palette: very deep forest green #153e33 background, warm ivory #fff8e7 and a small muted coral #f2a078 accent. A beautiful, clearly legible warm-ivory bingo ball centered prominently, soft premium dimensional shading, with a large dark-green numeral '7' cleanly printed on its face. Behind the ball, just a small hint of a bingo card with a bold simple grid, mostly obscured; not another ball, not a casino/gambling aesthetic. Add one tiny restrained coral celebration sparkle near the upper right of the main ball. Keep all meaningful artwork inside the central 72% of the square, calm open deep green corners; silhouette instantly readable at 48px and 80px. Refined friendly tactile illustration, restrained soft shadows, crisp edges, uncluttered. No Japanese text or title, no logos, no watermark, no extra numbers, no glossy metallic effects. This must feel consistent with an elegant deep-green and cream Japanese banquet bingo interface.
+
+Inspection: generated original was square 1254x1254 despite requested 1024x1024; deployment exports are exactly the listed dimensions. The original and 180px export were visually inspected. Main number and ball remain readable in small size. The original preview was shown to the user before configuration.

@@ -1,0 +1,19 @@
+/* ホーム画面アプリ（standalone）の上端の帯。
+   1.7.12 iPadOS 26 以降のホーム画面アプリは、画面の上端に「固定・幅いっぱい・無地・10px より高い」部品が見つからないと、
+   時計・電池の段から下へぼかしを掛ける（利用者の声、2026-12-04）。この帯をレイアウトに1つだけ置き、画面を移っても作り直さない。
+   条件を満たすよう、ぼかし・半透明・角丸・pointer-events: none は付けない。
+   1.7.14 iPad は時計の段の色を、アプリを開いた最初の画面（ゲーム操作）で決め、画面を移っても塗り直さない
+   （1.7.13 で抽選画面だけ濃緑にしても変わらなかった。利用者の iPad の写真、2026-12-04）。
+   そのため、どの画面でも帯とページの地の色（html・body）を抽選画面と同じ濃緑にし、時計の段を常に濃緑にする（Owner 判断、2026-12-04）。
+   画面の中身（.staff-workspace・司会画面）は従来どおりクリーム色。
+   モーダルの暗い背景（z-index 100）はこの帯より上に重なる。通常の Safari では表示しない。
+   時計・電池の段そのものはホーム画面アプリでは消せない（iPadOS の仕様）。 */
+.standalone-edge-strip{display:none}
+@media (display-mode: standalone){
+  .standalone-edge-strip{display:block;position:fixed;top:0;left:0;right:0;height:12px;background-color:#153e33;z-index:90}
+  html,html body{background-color:#153e33}
+  /* 司会画面などクリーム色の画面は、中身の地をクリーム色のまま保つ（抽選画面は従来どおり濃緑） */
+  .tablet-host-shell:not(.is-draw-view){background-color:#faf8f1}
+  /* 帯に隠れないよう、画面の中身を 12px 下げる（抽選の全画面表示 .venue-screen は上に 24px の余白があるので下げない） */
+  body .app-shell,body .staff-workspace{padding-top:12px}
+}

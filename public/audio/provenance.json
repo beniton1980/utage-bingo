@@ -1,0 +1,42 @@
+{
+  "retrieved_on": "2026-11-27",
+  "source": "https://incompetech.com/music/royalty-free/pieces.json",
+  "tracks": [
+    {
+      "title": "Lobby Time",
+      "filename": "Lobby Time.mp3",
+      "length": "00:03:13",
+      "instruments": "Vibraphone, Piano, Bass, Drums",
+      "genre": "11",
+      "bpm": "128",
+      "feel": "Calming, Grooving, Relaxed",
+      "uploaded": "2016-09-22",
+      "isrc": "USUAN1600054",
+      "collection": "7",
+      "sheetmusic": null,
+      "video": "https://youtu.be/7FsKlW3xYN8",
+      "itunes": "https://itunes.apple.com/us/album/lobby-time/id1187877605?i=1187877855",
+      "filmmusicURL": "https://incompetech.filmmusic.io/song/3986-lobby-time/"
+    },
+    {
+      "title": "Carefree",
+      "filename": "Carefree.mp3",
+      "length": "00:03:25",
+      "instruments": "Ukulele, Guitar, Marimba, Glockenspiel, Percussion",
+      "genre": "5",
+      "bpm": "96",
+      "feel": "Bouncy, Bright, Calming, Uplifting",
+      "uploaded": "2014-08-16",
+      "isrc": "USUAN1400037",
+      "collection": "17",
+      "sheetmusic": null,
+      "video": "https://youtu.be/sMcWOaJFuw0",
+      "itunes": "https://itunes.apple.com/us/album/carefree/id941913727?i=941913732",
+      "filmmusicURL": null
+    }
+  ],
+  "license_page": "https://incompetech.com/music/royalty-free/index.html",
+  "license_notice": "Licensed under Creative Commons: By Attribution 4.0 License",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "recordings_unmodified": true
+}

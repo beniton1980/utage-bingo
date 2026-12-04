@@ -1,0 +1,146 @@
+.staff-workspace{min-height:100vh;background:#faf8f0;color:#173f35}
+.staff-page-header{height:76px;padding:0 5vw;border-bottom:1px solid #dce3d8;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.staff-workspace main{width:min(1080px,calc(100% - 48px));margin:0 auto;padding:40px 0 64px}
+.staff-workspace main.admin-login-layout{width:min(520px,calc(100% - 48px));margin-inline:auto;text-align:left}
+.staff-page-title{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:52px}
+.staff-page-title h1{font-size:30px;line-height:1.4;margin:0}
+.staff-navigation-header{height:auto;min-height:84px;padding:18px 32px;gap:24px}
+.staff-navigation-header .brand{white-space:nowrap}
+.staff-navigation{display:flex;gap:8px;align-items:center}
+.staff-navigation a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border:1px solid transparent;border-radius:10px;padding:10px 18px;color:inherit;text-decoration:none;font-size:15px;font-weight:700;white-space:nowrap}
+.staff-navigation svg{flex:none}
+.staff-navigation a:hover{background:#eaf0e3}
+.staff-navigation a[aria-current=page]{background:#173f35;color:#fff}
+.staff-navigation .staff-home-link{border-color:#d8e0d3;background:#fffdf7}
+.staff-navigation a:focus-visible,.staff-device-details summary:focus-visible{outline:3px solid #63866b;outline-offset:4px}
+.staff-workspace main.staff-overview{width:min(1040px,calc(100% - 72px));padding:30px 0 36px}
+.staff-overview-title{margin-bottom:22px}
+.staff-overview-title>div{min-width:0}
+.staff-overview-title p{margin:8px 0 0;font-size:15px;color:#586d60}
+.staff-access-badge{display:inline-flex;align-items:center;gap:7px;border:1px solid #d8e0d3;border-radius:24px;padding:7px 13px;font-size:12px;max-width:40%;overflow-wrap:anywhere}
+.staff-access-badge svg{flex:none}
+.staff-access-dot{width:7px;height:7px;background:#53865c;border-radius:50%;flex:none}
+.staff-overview-error{margin:0 0 18px;font-size:14px;line-height:1.6}
+.staff-overview-error .text-button{margin-left:12px;min-height:48px}
+.admin-password-toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:110;width:min(440px,calc(100% - 32px));padding:18px 52px 18px 18px;background:#f0f7ed;border:1px solid #a7c4a5;border-radius:14px;box-shadow:0 8px 32px #173f3530;color:#245a40}
+.admin-password-toast .admin-page-success{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px;line-height:1.7;margin:0}
+.admin-password-toast .admin-password-refresh-note{font-size:13px;line-height:1.7;margin:10px 0 0;color:#586d60}
+.admin-password-toast .text-button{min-height:44px;margin-left:10px;font-size:13px;padding:0}
+.admin-password-toast .admin-notice-dismiss{position:absolute;top:8px;right:6px;width:44px;height:44px;padding:0}
+.staff-workspace .staff-login{max-width:520px}
+.staff-card{background:#fffdf7;border:1px solid #dbe2d4;border-radius:20px;padding:28px;margin-bottom:24px;min-width:0}
+.staff-card h2{font-size:21px;display:flex;gap:10px;align-items:center;margin:0 0 20px;line-height:1.4}
+.staff-card h2 svg{flex:none}
+.staff-card p{line-height:1.7}
+.staff-card .button{margin-top:16px}
+.staff-card label,.admin-modal form>label:not(.password-visibility){display:block;font-weight:600;margin:16px 0 8px}
+.staff-card input,.staff-card select,.admin-modal input:not([type=checkbox]){width:100%;min-height:48px;border:1px solid #b7c9b8;border-radius:10px;background:#fff;padding:10px 14px;color:#173f35;font:inherit;box-sizing:border-box}
+.staff-workspace .fine{font-size:13px;color:#586d60;line-height:1.8}
+.staff-empty-events{text-align:center;padding:20px 0 16px}
+.staff-empty-icon{display:grid;place-items:center;width:44px;height:44px;margin:0 auto 14px;border-radius:12px;background:#eaf0e3}
+.staff-empty-events p{color:#586d60;margin:0 0 4px}
+.staff-empty-events .button{max-width:100%}
+.operate-events .section-heading h2,.device-list .section-heading h2{margin:0}
+.operate-events .section-heading,.device-list .section-heading{margin-bottom:8px}
+.operate-events .section-heading .text-button,.device-list .section-heading .text-button{min-height:48px}
+.staff-device-details{margin-top:26px;border-top:1px solid #d8e0d3;padding-top:8px;font-size:14px}
+.staff-device-details summary{cursor:pointer;min-height:48px;padding:11px 0}
+.staff-device-details p{display:flex;align-items:center;gap:10px;margin:6px 0;color:#586d60}
+.staff-device-details svg{flex:none}
+.staff-device-details small{display:block;margin-top:2px}
+.staff-device-details .text-button{min-height:48px}
+.staff-game-list>a{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:84px;padding:18px 16px;border-top:1px solid #e0e5d9;color:inherit;text-decoration:none}
+.staff-game-list>a:hover{background:#eff3e8}
+.staff-game-list>a>div{min-width:0}
+.staff-game-list b{display:block;overflow-wrap:anywhere;font-size:18px}
+.staff-game-list span{display:block;font-size:14px;line-height:1.7;margin-top:4px}
+.staff-game-list>a>span{white-space:nowrap}
+.device-management{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:stretch}
+.device-management>.staff-card{margin:0}
+.device-setup-card{display:flex;flex-direction:column;gap:12px;padding:22px}
+.device-setup-card h2{margin:0 0 4px;font-size:20px;min-height:30px}
+.device-setting-field{display:grid;grid-template-columns:90px minmax(0,1fr);align-items:center;gap:12px;min-width:0}
+.device-setting-field label{display:block;font-weight:600;font-size:14px;line-height:24px;margin:0}
+.device-setting-field select{height:48px;min-height:48px;border:1px solid #b7c9b8;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.4;box-sizing:border-box}
+.device-setting-field select{overflow:hidden;text-overflow:ellipsis}
+.device-setting-field select:disabled{opacity:1;color:#5a6e60;background:#f3f5ee;border-color:#d4ddcd}
+.device-login-method{margin:4px 0 0;font-size:15px}
+.device-password-rule{background:#eaf0e3;border-radius:8px;padding:9px 12px;font-size:13px;min-height:48px;margin:0}
+.device-password-rule span{white-space:nowrap}
+.device-setup-card .device-setting-help{margin:0 0 4px;line-height:24px;font-size:13px;min-height:48px}
+.device-setup-card>.button{align-self:flex-start;min-height:48px;margin:auto 0 0;padding:10px 18px;white-space:nowrap}
+.device-list{grid-column:1/-1}
+.device-list article{display:flex;justify-content:space-between;gap:20px;align-items:center;padding:20px 0;border-top:1px solid #dfe4d8}
+.device-list article>div{min-width:0}
+.device-list b{overflow-wrap:anywhere}
+.device-list article p{font-size:14px;margin:5px 0}
+.device-list article small{color:#5c7162;line-height:1.7}
+.device-list article>.button{flex:none;margin:0;width:108px;height:48px;padding:0 12px}
+.device-inactive{color:#647269}
+.device-history{border-top:1px solid #dfe4d8}
+.device-history>summary{min-height:56px;padding:16px 0;box-sizing:border-box;font-size:15px;font-weight:600;line-height:24px;cursor:pointer;color:#586d60}
+.device-history>summary::marker{color:#586d60}
+.device-history>summary:focus-visible{outline:2px solid #63866b;outline-offset:4px;border-radius:4px}
+.admin-page-footer{display:flex;justify-content:flex-end;align-items:center;margin-top:8px;font-size:13px}
+.admin-page-footer .text-button{min-height:48px}
+.registered-device-entry{margin:20px 0 0}
+.device-invite-backdrop{position:fixed;inset:0;z-index:100;background:#132d27a8;display:grid;place-items:center;padding:20px}
+.admin-modal{position:relative;width:min(480px,100%);max-height:calc(100dvh - 40px);overflow:auto;overscroll-behavior:contain;box-sizing:border-box;background:#fffdf7;border:1px solid #dce3d8;border-radius:20px;margin:0;padding:28px;box-shadow:0 14px 60px #0004}
+.admin-modal h2{font-size:21px;line-height:1.5;margin:0 28px 16px 0}
+.admin-modal>.admin-modal-close{position:absolute;top:12px;right:12px;width:36px;height:36px;display:grid;place-items:center;margin:0;padding:0}
+.admin-modal .button{width:100%;height:52px;min-height:52px;white-space:nowrap;margin:0}
+.admin-modal>p{font-size:14px;line-height:1.7;margin:12px 0}
+.admin-modal input:not([type=checkbox]){height:48px;min-height:48px}
+.admin-modal:focus-visible{outline:2px solid #63866b;outline-offset:4px}
+.device-invite{width:min(420px,100%)}
+.device-qr-slot{width:252px;height:252px;max-width:100%;margin:16px auto;display:grid;place-items:center;background:#fff;border-radius:8px}
+.device-qr-slot img{display:block;width:252px;max-width:100%;height:auto}
+.device-qr-slot p{font-size:14px;line-height:1.8;padding:16px;text-align:center}
+.device-invite>input{font-size:12px!important;margin-top:12px}
+.device-qr-expiry{font-size:12px!important;text-align:center}
+.admin-modal .admin-form-message,.admin-form-message{min-height:42px;margin:12px 0 0;line-height:1.5;font-size:13px}
+.admin-form-message:empty{visibility:hidden}
+.admin-login-submit{margin-top:16px!important;height:52px;min-height:52px}
+.password-change-message{height:88px;overflow:auto;padding-top:12px;box-sizing:border-box;font-size:13px;line-height:1.7}
+.password-change-message p{margin:0}
+.password-change-message p:empty{display:none}
+.password-visibility{display:flex!important;align-items:center;gap:10px;margin-top:12px!important;font-size:14px;font-weight:400!important}
+.password-visibility input{width:18px!important;height:18px!important;min-height:18px!important;padding:0;flex:none}
+.admin-reauth-modal .staff-login{max-width:none;border:0;box-shadow:none;border-radius:0;padding:0;background:transparent}
+.admin-reauth-modal .entry-intro{padding-right:16px}
+.staff-workspace main.device-register{max-width:550px}
+.device-register h1{font-size:28px;margin:12px 0 22px}
+.device-register label{display:flex;align-items:center;gap:8px}
+.device-register .button{height:52px;min-height:52px}
+.tablet-host-shell .host-view-tabs .host-home-link{color:#173f35}
+.controller-slot{height:24px;line-height:24px;display:flex;align-items:center}
+.controller-slot b{white-space:nowrap;font-size:17px}
+.controller-claim{height:24px;line-height:22px;padding:0 8px;border:1px solid #cbdcbf;border-radius:5px;background:transparent;color:#fff8e7;font-size:14px;font-weight:700;white-space:nowrap}
+.controller-claim:hover:not(:disabled){background:#345b45}
+.controller-claim:focus-visible{outline:2px solid #f2dca3;outline-offset:2px}
+@media(max-width:700px){
+  .staff-workspace main{width:calc(100% - 32px);padding-top:24px}
+  .staff-workspace main.admin-login-layout{width:min(520px,calc(100% - 32px))}
+  .staff-workspace main.staff-overview{width:calc(100% - 32px);padding-top:24px}
+  .staff-page-title{gap:12px;min-height:48px}
+  .staff-page-title h1{font-size:27px}
+  .staff-overview-title{flex-direction:column;align-items:flex-start}
+  .staff-overview-title p{font-size:14px}
+  .staff-access-badge{max-width:100%}
+  .device-management{grid-template-columns:minmax(0,1fr);gap:18px}
+  .device-list{grid-column:auto}
+  .staff-card{padding:20px}
+  .device-list article{gap:12px}
+  .device-list article>.button{width:88px;padding:0 8px;font-size:14px}
+  .staff-page-header{height:64px;padding:0 16px}
+  .staff-navigation-header{display:block;height:auto;padding:16px}
+  .staff-navigation{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:14px}
+  .staff-navigation a{font-size:12px;padding:9px 5px;gap:5px}
+  .staff-navigation svg{width:17px;height:17px}
+  .staff-game-list>a{flex-wrap:wrap}
+  .device-setup-card>.button{white-space:normal}
+  .controller-slot b{font-size:15px}
+  .staff-workspace .section-heading{gap:12px}
+  .admin-modal{padding:24px}
+  .admin-modal h2{font-size:19px}
+}
