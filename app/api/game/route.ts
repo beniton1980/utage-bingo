@@ -57,7 +57,7 @@ async function handle(request: Request) {
     const text = await request.text(); if (Buffer.byteLength(text, "utf8") > 132 * 1024) throw new GameError("入力が長すぎます。", 413);
     let body; try { body = JSON.parse(text); } catch { throw new GameError("入力を読み取れません。"); }
     if (!body || typeof body !== "object" || Array.isArray(body)) throw new GameError("入力を確認できません。");
-    const commands = ["create", "join", "paper", "paper-status", "start", "set-draw-mode", "set-continuous-interval", "set-bingo-auto-stop", "start-continuous", "stop-continuous", "set-audio-source", "draw", "hold", "stop", "confirm", "paper-celebrate", "present-winners", "end", "next-round", "close-event", "take-control"];
+    const commands = ["create", "join", "paper", "paper-status", "start", "set-draw-mode", "set-continuous-interval", "set-bingo-auto-stop", "set-card-open", "start-continuous", "stop-continuous", "set-audio-source", "draw", "hold", "stop", "confirm", "paper-celebrate", "present-winners", "end", "next-round", "close-event", "take-control"];
     if (typeof body.type !== "string" || !commands.includes(body.type)) throw new GameError("操作を確認できません。");
     const db = getDb();
     let access: StaffAccess | null = null;
