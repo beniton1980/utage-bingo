@@ -10,7 +10,7 @@ function subscribeFullscreen(onChange: () => void) {
 }
 const getFullscreen = () => Boolean(document.fullscreenElement);
 const getServerFullscreen = () => false;
-const homeScreenHelp = "iPadではSafariの共有メニューから「ホーム画面に追加」し、「Webアプリとして開く」がある場合はオンにして、追加したアイコンから開いてください。";
+const homeScreenHelp = "全画面にしたいときは、Safariで開いてください。";
 
 export default function StageScreen({game,online,joinQR,onRefresh,audio,credits,screenSettings,embedded=false}:{
   game:GameView;online:boolean;joinQR:ReactNode;onRefresh:()=>void;audio:ReactNode;credits:ReactNode;screenSettings?:ReactNode;embedded?:boolean;
