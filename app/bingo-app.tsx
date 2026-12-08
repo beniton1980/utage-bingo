@@ -1,7 +1,7 @@
 "use client";
 /* Full-page game navigation intentionally resets polling, recovery credentials and document-scoped controller identity. */
 /* eslint-disable @next/next/no-html-link-for-pages */
-import { memo, useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { memo, useCallback, useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { Check, ChevronDown, Copy, History, Printer, QrCode, Sparkles, Trophy, Users, Wifi, WifiOff, X, RotateCw, Ticket, CircleHelp, LogOut } from "lucide-react";
 import type { GameView, CardView } from "../lib/bingo-engine";
 import PlayerInvite from "./player-invite";
@@ -15,8 +15,10 @@ import HostOperationNotice from "./host-operation-notice";
 import { useScreenWakeLock } from "./use-screen-wake-lock";
 import HostControls, { type SendCommand } from "./host-controls";
 import { acceptSnapshot } from "../lib/game-sync";
+import { useHandOpen, type HandOpenTap } from "./hand-open";
 import { createControllerConnection, subscribeControllerLifecycle } from "../lib/controller-connection";
 const NUMBERS = Array.from({ length: 75 }, (_, i) => i + 1);
+const SPARKS = [0, 45, 90, 135, 180, 225, 270, 315];
 let documentTabId = "";
 function getDocumentTabId() { return documentTabId ||= crypto.randomUUID(); }
 function secret() { return Array.from(crypto.getRandomValues(new Uint8Array(32)), n => n.toString(16).padStart(2, "0")).join(""); }
@@ -41,11 +43,21 @@ async function callApi(token: string, code: string, body?: object, previous?: Ga
     return result;
   } finally { clearTimeout(timeout); }
 }
-function Board({ card, draws, compact = false, openingNumber }: { card: CardView; draws: number[]; compact?: boolean; openingNumber?: number }) {
+function Board({ card, draws, compact = false, openingNumber, hand }: { card: CardView; draws: number[]; compact?: boolean; openingNumber?: number; hand?: { winningCells: number[]; tap: HandOpenTap | null; onTap: (n: number) => void } }) {
   const marks = new Set([0, ...draws]);
-  return <div className={"bingo-board " + (compact ? "compact" : "")} aria-label={"カード " + card.id}>
+  const winning = hand ? hand.winningCells : card.winningCells;
+  return <div className={"bingo-board " + (compact ? "compact" : "") + (hand ? " hand-open" : "")} aria-label={"カード " + card.id}>
     {"BINGO".split("").map(l => <div key={l} className="board-heading">{l}</div>)}
-    {card.cells.map((n, i) => <div key={i} className={["cell", marks.has(n) ? "marked" : "", card.winningCells.includes(i) ? "winning" : "", n === openingNumber ? "just-opened" : ""].join(" ")} aria-label={n === 0 ? "フリー、開いています" : n + (marks.has(n) ? "、開いています" : "、まだ出ていません")}><span>{n || "FREE"}</span>{marks.has(n) && n !== 0 ? <Check className="cell-check" size={12} aria-hidden="true"/> : null}</div>)}
+    {card.cells.map((n, i) => {
+      const className = ["cell", marks.has(n) ? "marked" : "", winning.includes(i) ? "winning" : "", n === openingNumber ? "just-opened" : ""].join(" ");
+      const label = n === 0 ? "フリー、開いています" : n + (marks.has(n) ? "、開いています" : hand ? "、まだ開いていません" : "、まだ出ていません");
+      const content = <><span>{n || "FREE"}</span>{marks.has(n) && n !== 0 ? <Check className="cell-check" size={12} aria-hidden="true"/> : null}</>;
+      const tapped = hand?.tap?.number === n ? hand.tap : null;
+      if (!hand || n === 0 || marks.has(n)) return tapped?.kind === "hit" && marks.has(n)
+        ? <div key={i + ":" + tapped.key} className={className + " hand-pop"} aria-label={label}>{content}<i className="hand-flash" aria-hidden="true"/>{SPARKS.map(a => <i key={a} className="hand-spark" style={{ "--a": a + "deg" } as CSSProperties} aria-hidden="true"/>)}</div>
+        : <div key={i} className={className} aria-label={label}>{content}</div>;
+      return <button type="button" key={i + ":" + (tapped?.key ?? 0)} className={className + (tapped?.kind === "miss" ? " tap-miss" : "")} aria-label={label} onClick={() => hand.onTap(n)}>{content}</button>;
+    })}
   </div>;
 }
 function NumberHistory({ draws }: { draws: number[] }) {
@@ -87,7 +99,7 @@ export default function BingoApp() {
   const lockRef=useRef(false); const gameRef=useRef<GameView|null>(null); const lastSuccess=useRef(0);
   const [controllerConnection]=useState(createControllerConnection);
   const pendingCommand=useRef<{fingerprint:string; payload:Record<string,unknown>}|null>(null);
-  const reading=useRef<Promise<void>|null>(null); const party=usePartyExperience(game,online&&!expired&&!staffRequired);
+  const reading=useRef<Promise<void>|null>(null); const hand=useHandOpen(game); const party=usePartyExperience(game,online&&!expired&&!staffRequired,hand.active); 
   const wake=useScreenWakeLock(wakeEnabled&&!expired&&!staffRequired&&Boolean(game&&(game.role==="host"||game.role==="display")&&!game.closed&&(game.status==="lobby"||game.status==="playing")));
   const pauseHeartbeat=useCallback(()=>{
     controllerConnection.interrupt();
@@ -207,7 +219,7 @@ export default function BingoApp() {
   };
   function authenticated(){setStaffAuthenticated(true);setStaffAdmin(true);setStaffRequired(false);setError("");if(code)void reload();}
   const host=game?.role==="host",player=game?.role==="player",display=game?.role==="display";
-  const ownCard=player?game?.cards[0]:undefined,latest=game?.draws.at(-1),spinning=Boolean(game?.spin),continuous=Boolean(game?.continuous);
+  const ownCard=player?game?.cards[0]:undefined,cardBingo=hand.active?hand.local?.winRound!=null:Boolean(ownCard?.winRound),cardReach=hand.active?Boolean(hand.local?.reach):Boolean(ownCard?.reach),latest=game?.draws.at(-1),spinning=Boolean(game?.spin),continuous=Boolean(game?.continuous);
   const joinUrl=origin+"/?room="+code;
   const recoveryUrl=host ? joinUrl+"&role=host" : joinUrl+(host?"&role=host":display?"&role=display":"")+"#resume="+token;
   const displayUrl=game?.displayToken?joinUrl+"&role=display#resume="+game.displayToken:"";
@@ -258,14 +270,14 @@ export default function BingoApp() {
         </>:<>
           <div className="player-current"><span>{spinning?"まもなく番号が出ます":game.status==="lobby"?"抽選を待っています":game.status==="ended"?"最後の番号":"今回の番号"}</span><strong aria-live="polite">{spinning?"？":latest??"—"}</strong><small>{spinning?"会場の画面にもご注目ください":latest?letter(latest)+" · "+game.draws.length+"回目":"もうすぐ、はじまるよ"}</small></div>
           <div className="player-reach"><Sparkles size={16}/>アプリ連動のリーチ <b>{game.reachCount}人</b></div>
-          <p className="card-feedback" role="status">{party.feedback||"\u00a0"}</p><section className="personal-card"><div className={"card-status "+(ownCard?.winRound?"bingo":ownCard?.reach?"reach":"")} aria-live="polite">{ownCard?.winRound?<><Sparkles size={23}/><div><b>ビンゴ！ おめでとう！</b><small>{ownCard.winRound}回目で成立 · 司会にカード {ownCard.id} を見せてね</small></div></>:ownCard?.reach?<><Sparkles size={21}/><div><b>リーチ！ あとひとつ。</b><small>次の番号が楽しみですね</small></div></>:<><Ticket size={20}/><div><b>あなたのビンゴカード</b><small>数字は自動で開きます</small></div></>}</div>{ownCard?<Board card={ownCard} draws={game.draws} openingNumber={party.openingNumber}/>:null}<p className="card-foot">カード {ownCard?.id}<span><Check size={14}/>自動でマーク</span></p></section>
+          <p className="card-feedback" role="status">{(hand.active&&hand.notice?.message)||party.feedback||"\u00a0"}</p><section className="personal-card"><div className={"card-status "+(cardBingo?"bingo":cardReach?"reach":"")} aria-live="polite">{cardBingo&&ownCard?.winRound?<><Sparkles size={23}/><div><b>ビンゴ！ おめでとう！</b><small>{ownCard.winRound}回目で成立 · 司会にカード {ownCard.id} を見せてね</small></div></>:cardReach?<><Sparkles size={21}/><div><b>リーチ！ あとひとつ。</b><small>次の番号が楽しみですね</small></div></>:<><Ticket size={20}/><div><b>あなたのビンゴカード</b><small>{hand.mode==="tap"?"番号が出たら、自分のマスをタップして開けよう":"数字は自動で開きます"}</small></div></>}</div>{ownCard?<Board card={ownCard} draws={hand.active?hand.visibleDraws:game.draws} openingNumber={hand.active?undefined:party.openingNumber} hand={hand.active?{winningCells:hand.local?.winningCells??[],tap:hand.tap,onTap:hand.tapCell}:undefined}/>:null}<div className="card-foot"><span>カード {ownCard?.id}</span><div className="open-mode-switch" role="group" aria-label="カードの開け方"><button type="button" aria-pressed={hand.mode==="tap"} onClick={()=>hand.changeMode("tap")}>自分で開ける</button><button type="button" aria-pressed={hand.mode==="auto"} onClick={()=>hand.changeMode("auto")}>自動で開く</button></div></div></section>
           {game.status==="ended"?<p className="ended-note">{game.closed?"ご参加ありがとうございました。このイベントは終了しました。":"このゲームは終了しました。次のゲームを行う場合は、この画面のままでお待ちください。"}</p>:null}<NumberHistory draws={game.draws}/>
         </>}
         {host?<HostSettings key={game.code} selected={hostSection} onSelect={setHostSection} panels={{
           paper:<><p className="fine">市販の紙カードは登録不要です。当選は司会がカードを見て確認してください。</p>{game.status==="lobby"?<section className="paper-panel"><h3>アプリ発行の紙カード</h3><div className="paper-actions"><p>アプリ発行カードは自動判定に対応。スマホと合わせて70枚までです。配ったIDを「配布済み」にしてください。</p><div className="paper-create"><label htmlFor="paper-count">枚数</label><input id="paper-count" type="number" min={1} max={70} value={paperCount} onChange={e=>setPaperCount(Number(e.target.value))}/><button className="button secondary" disabled={!canOperate} onClick={()=>void command({type:"paper",count:paperCount})}>発行する</button></div></div>
           {paperCards.length?<><div className="paper-list">{paperCards.map(c=><div className="paper-item" key={c.id}><b>{c.id}</b><button className={"paper-status "+(c.status==="active"?"distributed":"")} disabled={!canOperate} onClick={()=>void command({type:"paper-status",cardId:c.id,status:c.status==="active"?"unassigned":"active"})}>{c.status==="active"?<Check size={16}/>:<span className="empty-check"/>}{c.status==="active"?"配布済み":"未配布"}</button><button className="icon-button" aria-label={c.id+"を無効にする"} disabled={!canOperate} onClick={()=>{if(window.confirm(c.id+"を無効にします。配っていないカードですか？"))void command({type:"paper-status",cardId:c.id,status:"void"});}}><X size={15}/></button></div>)}</div><button className="text-button" onClick={()=>setDialog("print")}><Printer size={17}/>紙カードを印刷・再印刷</button></>:<p className="paper-empty">市販の紙カードを使う場合は、ここでの発行・登録は不要です。</p>}</section>:<><form className="paper-celebration" onSubmit={e=>{e.preventDefault();void command({type:"paper-celebrate",name:paperName});}}><div><h2><Ticket size={20}/>市販の紙カード</h2><p>ストップしてカードを確認してからお祝いします。</p></div><input aria-label="紙カードで当選した方のお名前（任意）" placeholder="お名前（任意）" maxLength={24} value={paperName} onChange={e=>setPaperName(e.target.value)}/><button className="button secondary" disabled={!canOperate||spinning||continuous}><Sparkles size={18}/>紙のビンゴを祝う</button></form>{paperCards.length?<button className="text-button" onClick={()=>setDialog("print")}>アプリ発行の紙カードを再印刷</button>:null}</>}</>,
           settings:<div className="draw-settings"><PartyControls party={party}/>          <section className="audio-source-setting"><h2>音を出す端末</h2><div className="segmented-options"><button disabled={!canOperate} className={game.audioSource==="host"?"selected":""} aria-pressed={game.audioSource==="host"} onClick={()=>void command({type:"set-audio-source",audioSource:"host"})}>抽選担当の端末</button><button disabled={!canOperate} className={game.audioSource==="display"?"selected":""} aria-pressed={game.audioSource==="display"} onClick={()=>void command({type:"set-audio-source",audioSource:"display"})}>別の表示端末</button></div><p className="fine">選んだ端末で音をONにしてください。参加者のスマホからは鳴りません。</p></section></div>,
-          drawing:<div className="draw-settings"><fieldset disabled={!canOperate||spinning||continuous}>
+          drawing:<div className="draw-settings"><section className="card-open-setting"><h2>参加者のカードの開け方（最初の設定）</h2><div className="segmented-options"><button disabled={!canOperate||game.status!=="lobby"} className={game.cardOpenMode==="tap"?"selected":""} aria-pressed={game.cardOpenMode==="tap"} onClick={()=>void command({type:"set-card-open",cardOpenMode:"tap"})}>参加者がタップして開ける</button><button disabled={!canOperate||game.status!=="lobby"} className={game.cardOpenMode==="auto"?"selected":""} aria-pressed={game.cardOpenMode==="auto"} onClick={()=>void command({type:"set-card-open",cardOpenMode:"auto"})}>自動で開く</button></div><label htmlFor="tap-auto-open">タップしなかったときに自動で開くまで</label><select id="tap-auto-open" disabled={!canOperate||game.status!=="lobby"} value={game.tapAutoOpenMs} onChange={e=>void command({type:"set-card-open",cardOpenMode:game.cardOpenMode,tapAutoOpenMs:Number(e.target.value) as 5000|8000|12000})}><option value={5000}>5秒</option><option value={8000}>8秒・標準</option><option value={12000}>12秒</option></select><p className="fine">{game.status==="lobby"?"参加者のスマホは最初この開け方になります。参加者は自分のスマホでいつでも切り替えられます。次の番号の抽選が始まると、秒数の途中でも開きます。":"ゲーム中は変更できません。参加者は自分のスマホで切り替えられます。"}</p></section><fieldset disabled={!canOperate||spinning||continuous}>
           <legend>連続抽選</legend><label htmlFor="continuous-interval">番号を表示してから、次の抽選まで</label><select id="continuous-interval" value={game.continuousIntervalMs} onChange={e=>void command({type:"set-continuous-interval",intervalMs:Number(e.target.value) as 3000|5000|8000})}><option value={3000}>3秒・速め</option><option value={5000}>5秒・標準</option><option value={8000}>8秒・ゆっくり</option></select>
           <label className="auto-stop-setting"><span>新しいビンゴで自動停止</span><input type="checkbox" checked={game.autoStopOnBingo} onChange={e=>void command({type:"set-bingo-auto-stop",autoStopOnBingo:e.target.checked})}/></label><p className="fine">スマホとアプリ発行の紙が対象。市販の紙は司会がストップします。</p>
           <label htmlFor="draw-duration">番号が出るまでの演出</label><select id="draw-duration" value={game.drawDurationMs} onChange={e=>void command({type:"set-draw-mode",mode:game.drawMode,durationMs:Number(e.target.value) as 0|700|2000})}><option value={2000}>標準・約2秒</option><option value={700}>短く・約0.7秒</option><option value={0}>演出なし</option></select>
@@ -284,7 +296,7 @@ export default function BingoApp() {
       </main>}
     </>}
     {!host?<><footer className="site-footer"><span>宴のビンゴ</span><span>1〜75 / 同じ抽選回は同着 / 紙もスマホも一緒に</span></footer>{credits}</>:null}
-  </div>{!needsStaff?<PartyCelebration event={party.celebration} onClose={party.closeCelebration}/>:null}
+  </div>{!needsStaff?<PartyCelebration event={(hand.active?hand.notice?.event:null)??party.celebration} onClose={()=>{hand.dismiss();party.closeCelebration();}}/>:null}
   {operationNotice&&!needsStaff?<HostOperationNotice key={operationNotice.key} title={operationNotice.title} message={operationNotice.message} hidden={Boolean(dialog)} onSettings={operationNotice.settings?()=>openHostSetting("display"):undefined}/>:null}
   {dialog&&game&&!needsStaff?<div className="modal-backdrop" onClick={()=>!busy&&setDialog(null)}><section className={"modal "+(dialog==="print"?"print-modal":dialog==="start"?"start-modal":"")} role="dialog" aria-modal="true" aria-labelledby="dialog-title" onClick={e=>e.stopPropagation()}><button className="modal-close icon-button" onClick={()=>setDialog(null)} disabled={busy} aria-label="閉じる"><X size={22}/></button>
     {dialog==="start"?<StartPreflight game={game} music={party.music} effects={party.effects} wakeEnabled={wakeEnabled} wakeStatus={wake.status} onWakeRetry={wake.retry} onSoundSettings={()=>openHostSetting("settings")} onStart={()=>void command({type:"start"})} disabled={!canOperate}/>:dialog==="end"?<><h2 id="dialog-title">{forceEnd?"このゲームを強制終了しますか？":"このゲームを終了しますか？"}</h2><p>この回の抽選を終え、結果を保存します。同じメンバーで次のゲームを始められます。</p>{adminEnd?<p className="warning-text">抽選担当の端末が停止中でも終了できます。抽選中の番号は確定して保存し、連続抽選と担当を解除します。</p>:null}<button className="button primary wide" disabled={!canOperate} onClick={()=>void command({type:"end"})}>{forceEnd?"このゲームを強制終了する":"このゲームを終了する"}</button></>:dialog==="next-round"?<><h2 id="dialog-title">次のゲームを用意しますか？</h2><p>スマホ参加者に新しいカードを配り、受付画面に戻ります。参加URLはそのままです。</p><p className="warning-text">市販紙・アプリ発行紙とも、次の回には新しい紙カードを用意してください。前のカードは使えません。</p><button className="button primary wide" disabled={!canOperate} onClick={()=>void command({type:"next-round"})}>新しいカードで次のゲームへ</button></>:dialog==="close-event"?<><h2 id="dialog-title">{forceEnd?"イベントを強制終了しますか？":"イベントを終了しますか？"}</h2><p>すべてのゲームを終え、音と自動更新を停止します。このイベントでは次のゲームを開始できなくなります。</p>{adminEnd?<p className="warning-text">抽選担当の端末が停止中でも終了できます。抽選中の番号は確定して保存し、連続抽選と担当を解除します。</p>:null}<button className="button primary wide" disabled={!canOperate} onClick={()=>void command({type:"close-event"})}>{forceEnd?"イベントを強制終了する":"イベントを終了する"}</button></>:dialog==="recovery"?<><h2 id="dialog-title">同じ画面に戻るために</h2><p>このリンクで{host?"司会の画面":"あなたのカード"}に戻れます。{host?"登録済みの社内端末で開いてください。":"ご自身のメモなどに控えてください。"}</p><label htmlFor="recovery-link">あなた専用の復帰リンク</label><textarea id="recovery-link" value={recoveryUrl} readOnly onFocus={e=>e.target.select()}/><p className="fine">ほかの方には渡さないでください。参加案内には参加用QRを、会場表示には表示専用リンクを使います。</p><button className="button primary wide" onClick={()=>void copy(recoveryUrl,"復帰リンクをコピーしました")}><Copy size={17}/>リンクをコピー</button></>:<><h2 id="dialog-title">紙カードを印刷する</h2><p>有効な紙カード{paperCards.length}枚をA4に2枚ずつ印刷します。同じIDは1人にだけ配ってください。</p><button className="button primary wide" onClick={()=>window.print()}><Printer size={18}/>印刷画面を開く</button><div className="print-preview"><span>{paperCards[0]?.id}</span>{paperCards[0]?<Board card={{...paperCards[0],winningCells:[]}} draws={[]} compact/>:null}</div></>}
