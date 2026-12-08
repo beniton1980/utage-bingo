@@ -11,6 +11,9 @@ export function validTabId(value: unknown): value is string { return typeof valu
 export type DrawMode = "auto" | "manual";
 export type DrawDuration = 0 | 700 | 2000;
 export type ContinuousInterval = 3000 | 5000 | 8000;
+/** How participant phones open drawn numbers. "tap" lets players open them by hand; the server judge is unchanged. */
+export type CardOpenMode = "auto" | "tap";
+export type TapAutoOpen = 5000 | 8000 | 12000;
 export type Card = { id: string; kind: "digital" | "paper"; name: string; cells: number[]; tokenHash?: string; status: "active" | "unassigned" | "void"; confirmed: boolean };
 export type WinnerSummary = { id: string; name: string; kind: Card["kind"]; winRound: number; confirmed: boolean };
 export type Celebration = { id: string; kind: "paper" | "managed"; name: string; at: number; cardIds: string[]; round: number };
@@ -25,6 +28,7 @@ export type Game = {
   pending: PendingDraw | null; displayToken: string; displayHash: string;
   continuous: { id: string; nextDrawAt: number | null; controllerId: string; tabId: string } | null; continuousIntervalMs: ContinuousInterval;
   autoStopOnBingo: boolean; bingoPause: { drawCount: number; cardIds: string[] } | null;
+  cardOpenMode: CardOpenMode; tapAutoOpenMs: TapAutoOpen;
   celebration: Celebration | null; paperCelebrations: number; history: RoundHistory[];
 };
 export class GameError extends Error { status: number; constructor(message: string, status = 400) { super(message); this.status = status; } }
@@ -69,7 +73,7 @@ export function initialGame(code: string, title: string, ownerHash: string, now:
     version: 0, code, title: title.trim().slice(0, 40) || "みんなのビンゴ", ownerHash, createdAt: now, expiresAt: now + RETENTION_MS,
     status: "lobby", cards: [], draws: [], drawAt: 0, serial: 0, requests: [], round: 1, closed: false,
     drawMode: "auto", drawDurationMs: DRAW_MS, audioSource: "host", pending: null, displayToken: secretToken(), displayHash: "",
-    continuous: null, continuousIntervalMs: 5000, autoStopOnBingo: true, bingoPause: null,
+    continuous: null, continuousIntervalMs: 5000, autoStopOnBingo: true, bingoPause: null, cardOpenMode: "tap", tapAutoOpenMs: 8000,
     celebration: null, paperCelebrations: 0, history: [],
   };
 }
@@ -77,7 +81,7 @@ export function initialGame(code: string, title: string, ownerHash: string, now:
 export function normalizeGame(g: Game): boolean {
   let changed = false;
   if (g.controller === undefined) { g.controller = null; changed = true; }
-  const defaults = { round: 1, closed: false, drawMode: "auto", drawDurationMs: DRAW_MS, audioSource: "host", pending: null, continuous: null, continuousIntervalMs: 5000, autoStopOnBingo: true, bingoPause: null, controllerPause: null, displayHash: "", celebration: null, paperCelebrations: 0, history: [] };
+  const defaults = { round: 1, closed: false, drawMode: "auto", drawDurationMs: DRAW_MS, audioSource: "host", pending: null, continuous: null, continuousIntervalMs: 5000, autoStopOnBingo: true, bingoPause: null, cardOpenMode: "tap", tapAutoOpenMs: 8000, controllerPause: null, displayHash: "", celebration: null, paperCelebrations: 0, history: [] };
   for (const [key, value] of Object.entries(defaults)) {
     if (!(key in g)) { (g as unknown as Record<string, unknown>)[key] = value; changed = true; }
   }
@@ -168,6 +172,7 @@ export type Command = {
   name?: string; count?: number; cardId?: string; cardIds?: string[]; status?: string;
   mode?: DrawMode; durationMs?: DrawDuration; audioSource?: "host" | "display";
   intervalMs?: ContinuousInterval; continuousId?: string; autoStopOnBingo?: boolean;
+  cardOpenMode?: CardOpenMode; tapAutoOpenMs?: TapAutoOpen;
   expectedControllerId?: string | null;
   expectedControllerClaimId?: string | null;
 };
@@ -239,6 +244,13 @@ export function applyCommand(g: Game, actor: string, cmd: Command, now = Date.no
     ensureNotContinuous(g); ensureNoSpin(g);
     if (typeof cmd.autoStopOnBingo !== "boolean") throw new GameError("ビンゴ時の停止設定を確認してください。");
     g.autoStopOnBingo = cmd.autoStopOnBingo;
+  } else if (cmd.type === "set-card-open") {
+    // Initial setting for participant phones. Fixed while a round is played; players may still switch on their own phone.
+    if (g.status !== "lobby") throw new GameError("カードの開け方はゲーム開始前に設定してください。", 409);
+    if (cmd.cardOpenMode !== "auto" && cmd.cardOpenMode !== "tap") throw new GameError("カードの開け方を選んでください。");
+    if (cmd.tapAutoOpenMs !== undefined && ![5000, 8000, 12000].includes(cmd.tapAutoOpenMs)) throw new GameError("自動で開くまでの秒数を選んでください。");
+    g.cardOpenMode = cmd.cardOpenMode;
+    if (cmd.tapAutoOpenMs !== undefined) g.tapAutoOpenMs = cmd.tapAutoOpenMs;
   } else if (cmd.type === "stop-continuous") {
     if (!g.continuous) return false;
     if (cmd.continuousId !== g.continuous.id) throw new GameError("連続抽選が再開されています。最新の画面からストップしてください。", 409);
@@ -331,7 +343,7 @@ export function viewGame(g: Game, actor: string, now = Date.now(), operatorId?: 
     version: g.version, code: g.code, title: g.title, createdAt: g.createdAt, expiresAt: g.expiresAt, status: g.status,
     round: g.round, closed: g.closed, drawMode: g.drawMode, drawDurationMs: g.drawDurationMs, audioSource: g.audioSource,
     continuous: informed && g.continuous ? { id: g.continuous.id, nextDrawAt: g.continuous.nextDrawAt } : null, continuousIntervalMs: g.continuousIntervalMs,
-    autoStopOnBingo: g.autoStopOnBingo,
+    autoStopOnBingo: g.autoStopOnBingo, cardOpenMode: g.cardOpenMode, tapAutoOpenMs: g.tapAutoOpenMs,
     bingoPause: presenters && g.bingoPause ? { ...g.bingoPause, cardIds: [...g.bingoPause.cardIds] } : null,
     draws: informed ? [...g.draws] : [], drawAt: informed ? g.drawAt : 0, serverNow: now, role, cards,
     spin: informed && g.pending ? { id: g.pending.id, mode: g.pending.mode, startedAt: g.pending.startedAt, revealAt: g.pending.revealAt } : null,

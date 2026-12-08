@@ -351,3 +351,22 @@ test('auto-stop settings are host-only, validated, locked during a run, and adde
  const original=structuredClone(g);delete g.autoStopOnBingo;delete g.bingoPause;
  assert.equal(normalizeGame(g),true);assert.deepEqual(g,original);assert.equal(normalizeGame(g),false);
 });
+test('1.7.16 card open mode: tap by default, host sets it only before start, players see it, judge unchanged',()=>{
+ const at=Date.now(),g=initialGame('ABC234','Hand',owner,at);
+ assert.equal(g.cardOpenMode,'tap');assert.equal(g.tapAutoOpenMs,8000);
+ const old=structuredClone(g);delete old.cardOpenMode;delete old.tapAutoOpenMs;
+ assert.equal(normalizeGame(old),true);assert.equal(old.cardOpenMode,'tap');assert.equal(old.tapAutoOpenMs,8000);
+ command(g,actor,'join',{},at);
+ command(g,owner,'set-card-open',{cardOpenMode:'auto',tapAutoOpenMs:12000},at);
+ assert.equal(viewGame(g,actor,at).cardOpenMode,'auto');assert.equal(viewGame(g,actor,at).tapAutoOpenMs,12000);
+ command(g,owner,'set-card-open',{cardOpenMode:'tap'},at);
+ assert.equal(g.cardOpenMode,'tap');assert.equal(g.tapAutoOpenMs,12000,'omitted seconds are kept');
+ for(const who of [actor,'display',''])assert.throws(()=>command(g,who,'set-card-open',{cardOpenMode:'auto'},at),e=>e.status===403);
+ for(const value of [null,undefined,'manual',1])assert.throws(()=>command(g,owner,'set-card-open',{cardOpenMode:value},at),e=>e.status===400);
+ for(const value of [0,3000,'8000',60000])assert.throws(()=>command(g,owner,'set-card-open',{cardOpenMode:'tap',tapAutoOpenMs:value},at),e=>e.status===400);
+ command(g,owner,'start',{},at);
+ assert.throws(()=>command(g,owner,'set-card-open',{cardOpenMode:'auto'},at),e=>e.status===409,'fixed during the game');
+ const card=g.cards[0],numbers=[0,1,2,3,4].map(i=>card.cells[i]);g.draws=[...numbers];
+ const view=viewGame(g,actor,at).cards[0];
+ assert.equal(view.winRound,5,'server judge does not wait for a tap');
+});
